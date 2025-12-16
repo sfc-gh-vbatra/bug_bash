@@ -52,21 +52,27 @@ public class FactoryDroid {
     }
 
     /**
-     * BUG: No null check for targetPosition
-     * BUG: Doesn't validate if target is within grid boundaries
+     * Move droid to target position.
      */
     public boolean moveTo(Position targetPosition) {
-        // BUG: No null check - will throw NullPointerException
-        // BUG: Doesn't check if target is valid on grid before moving
+        if (targetPosition == null) {
+            throw new NullPointerException("Target position cannot be null");
+        }
 
         if (state == DroidState.ERROR) {
+            return false;
+        }
+
+        // Validate target position is within grid and walkable
+        if (!grid.isValidPosition(targetPosition)) {
+            setState(DroidState.BLOCKED);
             return false;
         }
 
         // Vacate current position
         grid.vacate(position);
 
-        // BUG: Moving without checking boundaries or obstacles
+        // Move to target position
         position = targetPosition;
         setState(DroidState.MOVING);
 
@@ -100,19 +106,23 @@ public class FactoryDroid {
     }
 
     /**
-     * BUG: Doesn't handle empty path correctly
+     * Follow a path of positions.
      */
     public boolean followPath(List<Position> path) {
-        // BUG: Doesn't check if path is empty before accessing
         if (path == null) {
             setState(DroidState.ERROR);
             return false;
         }
 
+        // Handle empty path - already at destination
+        if (path.isEmpty()) {
+            setState(DroidState.IDLE);
+            return true;
+        }
+
         this.currentPath = path;
         setState(DroidState.MOVING);
 
-        // BUG: What if path is empty? Will cause issues
         for (Position nextPos : path) {
             if (!moveOneStep(nextPos)) {
                 setState(DroidState.BLOCKED);

@@ -36,22 +36,27 @@ public class Grid {
     }
 
     /**
-     * BUG: Off-by-one error - should be x < width and y < height (not <=)
+     * Checks if position is within valid grid bounds.
      */
     public boolean isValidPosition(Position pos) {
-        // WRONG: Using <= instead of < causes positions at width/height to be valid
-        return pos.getX() >= 0 && pos.getX() <= width &&
-               pos.getY() >= 0 && pos.getY() <= height;
+        if (pos == null) {
+            return false;
+        }
+        return pos.getX() >= 0 && pos.getX() < width &&
+               pos.getY() >= 0 && pos.getY() < height;
     }
 
     /**
-     * BUG: No null check for position parameter
-     * BUG: Doesn't check if position is already occupied
+     * Adds an obstacle at the specified position.
      */
     public boolean addObstacle(Position pos) {
-        // BUG: No null check - will throw NullPointerException
-        // BUG: Should check if position is occupied before adding obstacle
+        if (pos == null) {
+            throw new NullPointerException("Position cannot be null");
+        }
         if (!isValidPosition(pos)) {
+            return false;
+        }
+        if (isOccupied(pos)) {
             return false;
         }
         return obstacles.add(pos);

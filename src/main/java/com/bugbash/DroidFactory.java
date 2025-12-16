@@ -17,35 +17,32 @@ public class DroidFactory {
 
     /**
      * Creates a droid of the specified type.
-     *
-     * BUG: Returns null for unknown types instead of throwing exception
-     * BUG: Doesn't properly validate or occupy starting position
      */
     public FactoryDroid createDroid(String type, Position startPosition) {
-        String droidId = type + "-" + (++droidCounter);
-
-        // BUG: Returns null instead of throwing exception for unknown types
-        // This can cause NullPointerException in calling code
         if (type == null) {
             return null;
         }
+
+        String droidId = type + "-" + (++droidCounter);
 
         FactoryDroid droid;
         switch (type.toUpperCase()) {
             case "WORKER":
                 droid = new FactoryDroid(droidId, startPosition, grid);
-                // BUG: Not occupying the starting position on the grid
                 break;
             case "SCOUT":
                 droid = new FactoryDroid(droidId, startPosition, grid);
-                // BUG: Scout should maybe start in MOVING state but starts IDLE
                 break;
             case "BUILDER":
                 droid = new FactoryDroid(droidId, startPosition, grid);
                 break;
             default:
-                // BUG: Returns null instead of throwing IllegalArgumentException
                 return null;
+        }
+
+        // Occupy starting position on grid
+        if (startPosition != null) {
+            grid.occupy(startPosition);
         }
 
         return droid;

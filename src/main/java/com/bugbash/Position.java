@@ -26,11 +26,9 @@ public class Position {
 
     /**
      * Calculates Manhattan distance to another position.
-     * BUG: Uses wrong formula (should be |x1-x2| + |y1-y2|)
      */
     public int manhattanDistance(Position other) {
-        // WRONG: Using multiplication instead of addition
-        return Math.abs(this.x - other.x) * Math.abs(this.y - other.y);
+        return Math.abs(this.x - other.x) + Math.abs(this.y - other.y);
     }
 
     /**
